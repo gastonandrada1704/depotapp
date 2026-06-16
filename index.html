@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F1923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DepotApp – INPLA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root {
+    --bg: #0F1923;
+    --bg2: #162030;
+    --bg3: #1E2D3D;
+    --card: #1A2840;
+    --border: #243650;
+    --accent: #00C896;
+    --accent2: #0090FF;
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --text: #E8F0FE;
+    --text2: #8BA0B8;
+    --text3: #4A6380;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,25,35,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo-sub { font-size: 11px; color: var(--text2); font-weight: 400; }
+  .header-badge {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 12px; color: var(--text2); font-weight: 500;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,25,35,0.96);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; padding: 10px 4px 14px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 10px; font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn .icon { font-size: 22px; line-height: 1; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn.active .nav-pip { background: var(--accent); }
+  .nav-pip { width: 4px; height: 4px; border-radius: 2px; background: transparent; margin-top: 2px; transition: background 0.2s; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 20px; animation: fadeUp 0.25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+  /* ── SECTION HEADER ── */
+  .section-title {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .section-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 13px 22px; border-radius: var(--radius-sm);
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+    border: none; cursor: pointer; transition: all 0.15s; width: 100%;
+    letter-spacing: 0.2px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #0A1A12; }
+  .btn-primary:active { background: #00a87d; }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .btn-blue { background: var(--accent2); color: #fff; }
+  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; border-radius: 8px; }
+  .btn-row { display: flex; gap: 10px; }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 40px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; background: var(--bg2);
+    position: relative; overflow: hidden;
+  }
+  .upload-zone:active, .upload-zone.dragover { border-color: var(--accent); background: rgba(0,200,150,0.05); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 48px; margin-bottom: 12px; }
+  .upload-text { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .upload-sub { font-size: 13px; color: var(--text2); }
+
+  /* ── PREVIEW IMAGE ── */
+  .preview-img {
+    width: 100%; border-radius: var(--radius-sm);
+    max-height: 220px; object-fit: cover; margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+
+  /* ── LOADING ── */
+  .loading-overlay {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; gap: 16px; padding: 40px;
+    text-align: center;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; color: var(--text2); font-weight: 500; }
+
+  /* ── REMITO HEADER INFO ── */
+  .remito-info {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px;
+    margin-bottom: 16px;
+  }
+  .remito-num {
+    font-family: var(--mono); font-size: 18px; font-weight: 600;
+    color: var(--accent); margin-bottom: 4px;
+  }
+  .remito-meta { font-size: 12px; color: var(--text2); }
+
+  /* ── ITEMS TABLE ── */
+  .items-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-row {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px;
+    display: flex; align-items: center; gap: 12px;
+    transition: border-color 0.2s;
+  }
+  .item-row.ok { border-color: var(--accent); background: rgba(0,200,150,0.05); }
+  .item-row.warn { border-color: var(--warn); background: rgba(245,158,11,0.05); }
+  .item-code {
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    color: var(--accent2); min-width: 48px;
+  }
+  .item-info { flex: 1; min-width: 0; }
+  .item-desc { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .item-counter { display: flex; align-items: center; gap: 8px; }
+  .counter-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; min-width: 44px;
+    text-align: center;
+  }
+  .counter-top { font-family: var(--mono); font-size: 16px; font-weight: 600; line-height: 1; }
+  .counter-top.good { color: var(--accent); }
+  .counter-top.bad { color: var(--danger); }
+  .counter-label { font-size: 9px; color: var(--text3); margin-top: 2px; text-transform: uppercase; }
+  .counter-slash { color: var(--text3); font-size: 18px; }
+  .item-status { font-size: 20px; }
+  .qty-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: none;
+    background: var(--bg3); color: var(--text); font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-weight: 700; line-height: 1;
+  }
+  .qty-btn:active { background: var(--accent); color: #000; transform: scale(0.92); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+  .progress-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width 0.4s ease; }
+
+  /* ── QR SCANNER ── */
+  .scanner-wrap {
+    position: relative; border-radius: var(--radius); overflow: hidden;
+    background: #000; aspect-ratio: 1; margin-bottom: 14px;
+    border: 2px solid var(--border);
+  }
+  #qr-video { width: 100%; height: 100%; object-fit: cover; }
+  .scanner-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+  .scanner-frame {
+    width: 65%; aspect-ratio: 1; border: 2px solid var(--accent);
+    border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .scanner-corner {
+    position: absolute; width: 20px; height: 20px; border-color: var(--accent); border-style: solid;
+  }
+  .scanner-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+  .scanner-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+  .scanner-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+  .scanner-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+  .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanAnim 2s ease-in-out infinite;
+  }
+  @keyframes scanAnim { 0%,100% { top: 10%; } 50% { top: 85%; } }
+
+  /* ── TAGS / PILLS ── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .tag-green { background: rgba(0,200,150,0.15); color: var(--accent); border: 1px solid rgba(0,200,150,0.3); }
+  .tag-blue { background: rgba(0,144,255,0.15); color: var(--accent2); border: 1px solid rgba(0,144,255,0.3); }
+  .tag-warn { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-red { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .stat-num { font-size: 28px; font-weight: 700; font-family: var(--mono); line-height: 1; margin-bottom: 4px; }
+  .stat-lbl { font-size: 12px; color: var(--text2); }
+
+  /* ── HISTORY ── */
+  .history-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .history-item:active { border-color: var(--accent2); }
+  .history-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .history-num { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--accent); }
+  .history-date { font-size: 12px; color: var(--text2); }
+  .history-detail { font-size: 13px; color: var(--text2); }
+
+  /* ── QR GENERATOR ── */
+  .qr-output { text-align: center; padding: 20px; background: white; border-radius: var(--radius); margin: 16px 0; }
+  .qr-output canvas, .qr-output img { border-radius: 8px; }
+
+  /* ── INPUT FIELDS ── */
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block; }
+  .field-input {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px;
+    outline: none; transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .field-input:focus { border-color: var(--accent2); }
+  .field-input::placeholder { color: var(--text3); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 30px; padding: 12px 22px;
+    font-size: 14px; font-weight: 500; z-index: 999;
+    opacity: 0; transition: all 0.25s; white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: rgba(0,200,150,0.15); border-color: var(--accent); color: var(--accent); }
+  .toast.error { background: rgba(239,68,68,0.15); border-color: var(--danger); color: var(--danger); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; display: none; align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0; padding: 24px; width: 100%;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 48px 20px; color: var(--text2); }
+  .empty-icon { font-size: 56px; margin-bottom: 14px; }
+  .empty-text { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; }
+
+  /* ── SCAN RESULT ── */
+  .scan-result {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px; margin-bottom: 14px;
+    min-height: 52px; display: flex; align-items: center; gap: 12px;
+  }
+  .scan-result-text { font-family: var(--mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+  .scan-result-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .complete-banner {
+    background: linear-gradient(135deg, rgba(0,200,150,0.2), rgba(0,144,255,0.2));
+    border: 1px solid var(--accent); border-radius: var(--radius);
+    padding: 20px; text-align: center; margin-bottom: 20px;
+  }
+  .complete-icon { font-size: 40px; margin-bottom: 8px; }
+  .complete-title { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .complete-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  /* ── SUBPAGE BACK ── */
+  .subpage-back {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: none; border: none; cursor: pointer; padding: 6px 0;
+    color: var(--text2); font-size: 13px; font-weight: 600;
+    font-family: 'Inter', sans-serif; margin-bottom: 6px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .subpage-back:active { color: var(--accent); }
+
+  /* ── AUDIT ── */
+  .audit-verdict {
+    border-radius: var(--radius); padding: 20px; text-align: center; margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+  .audit-verdict.ok {
+    background: linear-gradient(135deg, rgba(0,200,150,0.2), rgba(0,144,255,0.18));
+    border-color: var(--accent);
+  }
+  .audit-verdict.warn {
+    background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(239,68,68,0.16));
+    border-color: var(--warn);
+  }
+  .audit-verdict-icon { font-size: 38px; margin-bottom: 6px; }
+  .audit-verdict-title { font-size: 18px; font-weight: 700; }
+  .audit-verdict.ok .audit-verdict-title { color: var(--accent); }
+  .audit-verdict.warn .audit-verdict-title { color: var(--warn); }
+  .audit-verdict-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  .audit-badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 20px; white-space: nowrap; }
+  .audit-badge.exact { background: rgba(0,200,150,0.15); color: var(--accent); }
+  .audit-badge.falta { background: rgba(245,158,11,0.15); color: var(--warn); }
+  .audit-badge.sobra { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .audit-badge.none  { background: var(--bg3); color: var(--text3); }
+
+  .item-row.bad { border-color: var(--danger); background: rgba(239,68,68,0.05); }
+
+  .mode-switch { display: flex; gap: 8px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 18px; }
+  .mode-switch button {
+    flex: 1; padding: 9px 6px; border: none; border-radius: 6px; cursor: pointer;
+    background: none; color: var(--text2); font-size: 12px; font-weight: 600;
+    font-family: 'Inter', sans-serif; transition: all 0.15s;
+  }
+  .mode-switch button.active { background: var(--accent); color: #06251c; }
+
+  .extras-card { border-color: var(--danger); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+  /* ── EDITABLE REMITO ── */
+  .edit-num-input {
+    width: 100%; background: transparent; border: none;
+    font-family: var(--mono); font-size: 18px; font-weight: 600;
+    color: var(--accent); outline: none; padding: 0;
+  }
+  .edit-item {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px;
+    position: relative;
+  }
+  .edit-item-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .edit-field { display: flex; flex-direction: column; gap: 4px; }
+  .edit-field.full { grid-column: 1 / -1; }
+  .edit-field label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .edit-field input {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 9px 10px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 14px; outline: none;
+    -webkit-appearance: none; width: 100%;
+  }
+  .edit-field input:focus { border-color: var(--accent2); }
+  .edit-field input.mono { font-family: var(--mono); }
+  .edit-remove {
+    position: absolute; top: 8px; right: 8px;
+    width: 26px; height: 26px; border-radius: 6px; border: none;
+    background: rgba(239,68,68,0.15); color: var(--danger);
+    font-size: 16px; cursor: pointer; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .add-item-btn {
+    width: 100%; padding: 12px; border-radius: var(--radius-sm);
+    border: 1px dashed var(--border); background: transparent;
+    color: var(--text2); font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .add-item-btn:active { border-color: var(--accent); color: var(--accent); }
+  .ocr-note {
+    background: rgba(0,144,255,0.1); border: 1px solid rgba(0,144,255,0.25);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;
+    font-size: 13px; color: var(--text2); line-height: 1.5;
+  }
+  .ocr-progress { font-size: 12px; color: var(--accent); font-family: var(--mono); margin-top: 8px; }
+
+  /* ── CATÁLOGO ── */
+  .cat-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .cat-action-btn {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; transition: border-color 0.15s;
+    font-family: 'Inter', sans-serif; color: var(--text);
+  }
+  .cat-action-btn:active { border-color: var(--accent); }
+  .cat-action-btn .ca-icon { font-size: 24px; }
+  .cat-action-btn .ca-text { font-size: 13px; font-weight: 600; }
+  .cat-action-btn.wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; }
+
+  .cat-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+  }
+  .cat-code {
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    color: var(--accent2); min-width: 46px;
+  }
+  .cat-info { flex: 1; min-width: 0; }
+  .cat-desc { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-medida { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .cat-item-actions { display: flex; gap: 6px; }
+  .cat-icon-btn {
+    width: 34px; height: 34px; border-radius: 8px; border: none;
+    background: var(--bg3); color: var(--text); font-size: 15px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .cat-icon-btn:active { transform: scale(0.92); }
+  .cat-icon-btn.qr { background: rgba(0,200,150,0.15); color: var(--accent); }
+  .cat-icon-btn.del { background: rgba(239,68,68,0.12); color: var(--danger); }
+
+  /* Preview table for imports */
+  .preview-table { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 14px; }
+  .preview-row { display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .preview-row:last-child { border-bottom: none; }
+  .preview-row.head { background: var(--bg3); font-weight: 600; color: var(--text2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; position: sticky; top: 0; }
+  .preview-row .pc-code { font-family: var(--mono); color: var(--accent2); min-width: 50px; }
+  .preview-row .pc-desc { flex: 1; }
+
+  /* QR modal */
+  .qr-modal-output { text-align: center; padding: 20px; background: white; border-radius: var(--radius); margin: 0 auto 16px; max-width: 240px; }
+  .qr-modal-output canvas, .qr-modal-output img { border-radius: 6px; }
+
+  /* Print sheet (hidden on screen) */
+  #print-area { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area { display: block !important; position: absolute; top: 0; left: 0; width: 100%; }
+    .nav, .header { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-icon">📦</div>
+    <div>
+      <div class="logo-text">DepotApp</div>
+      <div class="logo-sub">Gestión de depósito</div>
+    </div>
+  </div>
+  <div class="header-badge" id="date-badge">—</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: HOME -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="section-title">Hola 👋</div>
+  <div class="section-sub">¿Qué querés hacer hoy?</div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total" style="color:var(--accent)">0</div>
+      <div class="stat-lbl">Remitos guardados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-hoy" style="color:var(--accent2)">0</div>
+      <div class="stat-lbl">Procesados hoy</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('remito')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:36px">📋</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Escanear remito</div>
+        <div style="font-size:13px;color:var(--text2)">Fotografiá el remito y la app lee los artículos automáticamente</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('armado')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:36px">🔲</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Armar pedido</div>
+        <div style="font-size:13px;color:var(--text2)">Escaneá QR de artículos y confirmá cantidades</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('historial')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:36px">🗂️</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Historial</div>
+        <div style="font-size:13px;color:var(--text2)">Buscá remitos por fecha o número</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('articulos')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:36px">🏷️</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Artículos</div>
+        <div style="font-size:13px;color:var(--text2)">Cargá tu catálogo y generá los QR para imprimir</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: PICKING (HUB) -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-picking">
+  <div class="section-title">Picking</div>
+  <div class="section-sub">Preparación de pedidos de principio a fin</div>
+
+  <div id="picking-status"></div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('remito')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:34px">📋</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Escanear remito</div>
+        <div style="font-size:13px;color:var(--text2)">Fotografiá el remito y cargá los artículos</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('armado')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:34px">🔲</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Armar pedido</div>
+        <div style="font-size:13px;color:var(--text2)">Escaneá los QR y confirmá las cantidades</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor:pointer" onclick="goTo('audit')">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="font-size:34px">🔎</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Auditar pedido</div>
+        <div style="font-size:13px;color:var(--text2)">Verificá que códigos y cantidades coincidan</div>
+      </div>
+      <div style="margin-left:auto;color:var(--text3);font-size:20px">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: REMITO -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-remito">
+  <button class="subpage-back" onclick="goTo('picking')">‹ Picking</button>
+  <div class="section-title">Escanear remito</div>
+  <div class="section-sub">Sacá una foto clara del remito</div>
+
+  <div id="remito-upload-section">
+    <!-- Hidden inputs: one forces camera, one opens gallery -->
+    <input type="file" id="remito-file-cam" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="remito-file-gal" accept="image/*" style="display:none">
+
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('remito-file-cam').click()">
+      <div class="upload-icon">📷</div>
+      <div class="upload-text">Fotografiar remito</div>
+      <div class="upload-sub">Tocá para abrir la cámara</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="btn btn-secondary" onclick="document.getElementById('remito-file-gal').click()">
+        🖼️ Elegir desde galería
+      </div>
+    </div>
+  </div>
+
+  <div id="remito-processing" class="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Leyendo remito…</div>
+    <div class="ocr-progress" id="ocr-progress">Preparando…</div>
+  </div>
+
+  <div id="remito-result" style="display:none">
+    <img id="remito-preview" class="preview-img" src="" alt="">
+
+    <div class="ocr-note">
+      ✏️ Revisá y corregí lo que haga falta antes de confirmar. Tocá cualquier campo para editarlo.
+    </div>
+
+    <div class="remito-info">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:4px">N° de remito</div>
+      <input type="text" class="edit-num-input" id="result-num-input" placeholder="0000-00000000">
+    </div>
+
+    <div class="remito-info">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:4px">Cliente</div>
+      <input type="text" class="edit-num-input" id="result-cliente-input" placeholder="Nombre del cliente">
+    </div>
+
+    <div class="card-title" style="margin-bottom:12px">ARTÍCULOS</div>
+    <div id="result-items"></div>
+
+    <button class="add-item-btn" onclick="addItemRow()">➕ Agregar artículo</button>
+
+    <details style="margin-top:16px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;background:var(--bg2)">
+      <summary style="cursor:pointer;font-size:12px;color:var(--text2);font-weight:600">🔍 Ver texto reconocido (OCR)</summary>
+      <pre id="ocr-raw-text" style="white-space:pre-wrap;font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:10px;max-height:240px;overflow:auto"></pre>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="copyOcrText()">📋 Copiar texto</button>
+    </details>
+
+    <div style="margin-top:20px" class="btn-row">
+      <button class="btn btn-secondary btn-sm" onclick="resetRemito()">Nueva foto</button>
+      <button class="btn btn-primary" onclick="guardarYArmar()" style="flex:1">
+        ✅ Guardar y armar pedido
+      </button>
+    </div>
+  </div>
+
+  <div id="remito-error" style="display:none">
+    <div class="empty">
+      <div class="empty-icon">⚠️</div>
+      <div class="empty-text">No se pudo leer el remito</div>
+      <div class="empty-sub">Probá con una foto más nítida, o cargá los datos a mano abajo</div>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-secondary" onclick="resetRemito()">Otra foto</button>
+      <button class="btn btn-primary" onclick="manualEntry()">Cargar a mano</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: ARMADO -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-armado">
+  <button class="subpage-back" onclick="goTo('picking')">‹ Picking</button>
+  <div id="armado-empty" style="display:none">
+    <div class="empty">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">Ningún pedido activo</div>
+      <div class="empty-sub">Primero escaneá un remito para iniciar el armado</div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('remito')" style="margin-top:8px">Escanear remito</button>
+  </div>
+
+  <div id="armado-content" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div class="section-title" style="margin:0">Armando pedido</div>
+      <div class="tag tag-blue" id="armado-remito-tag">—</div>
+    </div>
+    <div class="section-sub" id="armado-sub">0 de 0 artículos completados</div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progreso</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="complete-banner" class="complete-banner" style="display:none">
+      <div class="complete-icon">🎉</div>
+      <div class="complete-title">¡Pedido completo!</div>
+      <div class="complete-sub">Todos los artículos confirmados</div>
+    </div>
+
+    <button class="btn btn-primary" id="armado-finalizar" style="display:none;margin-bottom:18px" onclick="finalizarAuditoria()">
+      📷 Finalizar y fotografiar pallet
+    </button>
+
+    <!-- QR SCANNER -->
+    <div class="card" id="scanner-card">
+      <div class="card-header">
+        <div class="card-title">ESCÁNER QR</div>
+        <button class="btn btn-sm btn-secondary" id="scan-toggle" onclick="toggleScanner()">📷 Activar</button>
+      </div>
+
+      <div id="scanner-container" style="display:none">
+        <div class="scanner-wrap">
+          <video id="qr-video" playsinline autoplay muted></video>
+          <div class="scanner-overlay">
+            <div class="scanner-frame">
+              <div class="scanner-corner tl"></div>
+              <div class="scanner-corner tr"></div>
+              <div class="scanner-corner bl"></div>
+              <div class="scanner-corner br"></div>
+              <div class="scan-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-result" id="scan-result">
+        <div style="font-size:24px">🔲</div>
+        <div>
+          <div class="scan-result-text">Esperando escaneo…</div>
+          <div class="scan-result-sub">Apuntá la cámara al QR del artículo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="card-title" style="margin-bottom:12px">ARTÍCULOS DEL PEDIDO</div>
+    <div class="items-list" id="armado-items"></div>
+
+    <div style="margin-top:20px">
+      <button class="btn btn-danger" onclick="cancelarPedido()">Cancelar pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: AUDIT -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-audit">
+  <button class="subpage-back" onclick="goTo('picking')">‹ Picking</button>
+
+  <div id="audit-empty" style="display:none">
+    <div class="empty">
+      <div class="empty-icon">🔎</div>
+      <div class="empty-text">No hay un pedido para auditar</div>
+      <div class="empty-sub">Primero armá un pedido para poder verificarlo</div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('remito')" style="margin-top:8px">Escanear remito</button>
+  </div>
+
+  <div id="audit-content" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div class="section-title" style="margin:0">Auditar pedido</div>
+      <div class="tag tag-blue" id="audit-remito-tag">—</div>
+    </div>
+    <div class="section-sub" id="audit-cliente-sub" style="margin-bottom:18px"></div>
+
+    <!-- Verdict -->
+    <div id="audit-verdict" class="audit-verdict ok">
+      <div class="audit-verdict-icon" id="audit-verdict-icon">✅</div>
+      <div class="audit-verdict-title" id="audit-verdict-title">Pedido correcto</div>
+      <div class="audit-verdict-sub" id="audit-verdict-sub">Todos los artículos coinciden</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="audit-stat-ok" style="color:var(--accent)">0</div>
+        <div class="stat-lbl">Artículos correctos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="audit-stat-diff" style="color:var(--warn)">0</div>
+        <div class="stat-lbl">Con diferencia</div>
+      </div>
+    </div>
+
+    <!-- Mode switch: comparar contra armado o reconteo independiente -->
+    <div class="mode-switch">
+      <button id="audit-mode-armado" class="active" onclick="setAuditMode('armado')">Según armado</button>
+      <button id="audit-mode-reconteo" onclick="setAuditMode('reconteo')">Reconteo por escaneo</button>
+    </div>
+
+    <!-- Scanner (solo en modo reconteo) -->
+    <div class="card" id="audit-scanner-card" style="display:none">
+      <div class="card-header">
+        <div class="card-title">RECONTEO — ESCÁNER QR</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-secondary" id="audit-reset-btn" onclick="resetReconteo()">↺ Reiniciar</button>
+          <button class="btn btn-sm btn-secondary" id="audit-scan-toggle" onclick="auditToggleScanner()">📷 Activar</button>
+        </div>
+      </div>
+      <div id="audit-scanner-container" style="display:none">
+        <div class="scanner-wrap">
+          <video id="audit-video" playsinline autoplay muted></video>
+          <div class="scanner-overlay">
+            <div class="scanner-frame">
+              <div class="scanner-corner tl"></div>
+              <div class="scanner-corner tr"></div>
+              <div class="scanner-corner bl"></div>
+              <div class="scanner-corner br"></div>
+              <div class="scan-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scan-result" id="audit-scan-result">
+        <div style="font-size:24px">🔲</div>
+        <div>
+          <div class="scan-result-text">Reconteo independiente</div>
+          <div class="scan-result-sub">Volvé a escanear cada artículo para verificar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Códigos que no pertenecen al remito (solo reconteo) -->
+    <div class="card extras-card" id="audit-extras" style="display:none">
+      <div class="card-title" style="color:var(--danger);margin-bottom:10px">⚠️ NO PERTENECEN AL PEDIDO</div>
+      <div id="audit-extras-list"></div>
+    </div>
+
+    <div class="card-title" style="margin-bottom:12px">DETALLE POR ARTÍCULO</div>
+    <div class="items-list" id="audit-items"></div>
+
+    <div style="margin-top:20px" class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('armado')">Volver al armado</button>
+      <button class="btn btn-primary" onclick="finalizarAuditoria()" style="flex:1">✅ Finalizar pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: HISTORIAL -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-historial">
+  <div class="section-title">Historial</div>
+  <div class="section-sub">Todos tus remitos guardados</div>
+
+  <div class="field-group">
+    <input type="text" class="field-input" id="search-input" placeholder="🔍  Buscar por N° de remito o fecha…" oninput="renderHistorial()">
+  </div>
+
+  <div id="historial-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: ARTÍCULOS (CATÁLOGO) -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-articulos">
+  <div class="section-title">Artículos</div>
+  <div class="section-sub">Tu catálogo de productos con sus códigos</div>
+
+  <div class="stats-grid" style="grid-template-columns:1fr">
+    <div class="stat-card">
+      <div class="stat-num" id="cat-count" style="color:var(--accent)">0</div>
+      <div class="stat-lbl">Artículos en el catálogo</div>
+    </div>
+  </div>
+
+  <div class="cat-actions">
+    <div class="cat-action-btn" onclick="openAddArticulo()">
+      <div class="ca-icon">➕</div>
+      <div class="ca-text">Agregar a mano</div>
+    </div>
+    <div class="cat-action-btn" onclick="document.getElementById('import-excel').click()">
+      <div class="ca-icon">📊</div>
+      <div class="ca-text">Importar Excel</div>
+    </div>
+    <div class="cat-action-btn" onclick="document.getElementById('import-pdf').click()">
+      <div class="ca-icon">📄</div>
+      <div class="ca-text">Importar PDF</div>
+    </div>
+    <div class="cat-action-btn" onclick="printAllLabels()">
+      <div class="ca-icon">🖨️</div>
+      <div class="ca-text">Imprimir QR</div>
+    </div>
+  </div>
+
+  <input type="file" id="import-excel" accept=".xlsx,.xls,.csv" style="display:none">
+  <input type="file" id="import-pdf" accept=".pdf" style="display:none">
+
+  <div class="field-group">
+    <input type="text" class="field-input" id="cat-search" placeholder="🔍  Buscar por código o descripción…" oninput="renderCatalogo()">
+  </div>
+
+  <div id="catalogo-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODAL: DETALLE DE REMITO -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="modal-detalle">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-num">Remito</div>
+    <div id="modal-body"></div>
+    <div style="margin-top:16px">
+      <button class="btn btn-secondary" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AGREGAR/EDITAR ARTÍCULO -->
+<div class="modal-backdrop" id="modal-articulo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-art-title">Nuevo artículo</div>
+    <div class="field-group">
+      <label class="field-label">Código</label>
+      <input type="text" class="field-input" id="art-codigo" inputmode="numeric" placeholder="Ej: 1060">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Descripción</label>
+      <input type="text" class="field-input" id="art-desc" placeholder="Ej: MAXIM 25X35">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Medida / detalle (opcional)</label>
+      <input type="text" class="field-input" id="art-medida" placeholder="Ej: 25x35 cm">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeArtModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveArticulo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMPORTACIÓN (PREVIEW) -->
+<div class="modal-backdrop" id="modal-import">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="import-title">Revisar importación</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px" id="import-sub"></div>
+    <div class="preview-table" id="import-preview"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeImportModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmImport()" id="import-confirm-btn">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: QR DE ARTÍCULO -->
+<div class="modal-backdrop" id="modal-qr">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Código QR</div>
+    <div class="qr-modal-output" id="qr-modal-output"></div>
+    <div style="text-align:center;margin-bottom:16px;font-family:var(--mono);font-size:14px;color:var(--text2)" id="qr-modal-label"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeQRModal()">Cerrar</button>
+      <button class="btn btn-primary" onclick="downloadModalQR()">⬇️ Guardar imagen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FINALIZAR PEDIDO (foto del pallet) -->
+<div class="modal-backdrop" id="modal-finalizar">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Finalizar pedido</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px">
+      Sacale una foto al pallet ya armado. Queda guardada en el historial como respaldo del pedido.
+    </div>
+
+    <input type="file" id="pallet-file-cam" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="pallet-file-gal" accept="image/*" style="display:none">
+
+    <div id="pallet-zone-wrap">
+      <div class="upload-zone" onclick="document.getElementById('pallet-file-cam').click()">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Fotografiar pallet</div>
+        <div class="upload-sub">Tocá para abrir la cámara</div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('pallet-file-gal').click()">🖼️ Elegir desde galería</button>
+      </div>
+    </div>
+
+    <div id="pallet-preview-wrap" style="display:none">
+      <img id="pallet-preview" class="preview-img" style="max-height:260px" src="" alt="">
+      <button class="btn btn-secondary btn-sm" onclick="retakePallet()">🔄 Cambiar foto</button>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeFinalizarModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmFinalizar()" style="flex:1">✅ Finalizar pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA (etiquetas) -->
+<div id="print-area"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- BOTTOM NAV -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goTo('home')">
+    <span class="icon">🏠</span>
+    <span>Inicio</span>
+    <div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" id="nav-picking" onclick="goTo('picking')">
+    <span class="icon">📦</span>
+    <span>Picking</span>
+    <div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" id="nav-historial" onclick="goTo('historial')">
+    <span class="icon">🗂️</span>
+    <span>Historial</span>
+    <div class="nav-pip"></div>
+  </button>
+  <button class="nav-btn" id="nav-articulos" onclick="goTo('articulos')">
+    <span class="icon">🏷️</span>
+    <span>Artículos</span>
+    <div class="nav-pip"></div>
+  </button>
+</nav>
+
+<script>
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let currentPage = 'home';
+let currentRemito = null;   // remito being scanned
+let activeOrder = null;     // order being assembled
+let scannerActive = false;
+let scannerStream = null;
+let scanAnimFrame = null;
+let qrInstance = null;
+let lastScanTime = 0;
+
+// Audit (reconteo independiente)
+let auditMode = 'armado';        // 'armado' | 'reconteo'
+let auditCounts = {};            // código -> cantidad recontada por escaneo
+let auditExtras = {};            // códigos escaneados que no están en el remito
+let auditScanActive = false;
+let auditStream = null;
+let auditAnimFrame = null;
+let auditLastScan = 0;
+
+// ══════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════
+function getRemitos() {
+  try { return JSON.parse(localStorage.getItem('remitos') || '[]'); } catch { return []; }
+}
+function saveRemito(r) {
+  const list = getRemitos();
+  const idx = list.findIndex(x => x.num === r.num);
+  if (idx >= 0) list[idx] = r; else list.unshift(r);
+  localStorage.setItem('remitos', JSON.stringify(list));
+}
+function getActiveOrder() {
+  try { return JSON.parse(localStorage.getItem('activeOrder') || 'null'); } catch { return null; }
+}
+function saveActiveOrder(o) {
+  if (o) localStorage.setItem('activeOrder', JSON.stringify(o));
+  else localStorage.removeItem('activeOrder');
+}
+function getCatalog() {
+  try { return JSON.parse(localStorage.getItem('catalog') || '[]'); } catch { return []; }
+}
+function setCatalog(list) {
+  localStorage.setItem('catalog', JSON.stringify(list));
+}
+function lookupCatalog(codigo) {
+  if (!codigo) return null;
+  return getCatalog().find(a => String(a.codigo) === String(codigo).trim()) || null;
+}
+
+// ══════════════════════════════════════
+// NAV
+// ══════════════════════════════════════
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+
+  // Remito, Armado y Audit son sub-páginas de Picking → resaltan ese botón
+  const navParent = { remito: 'picking', armado: 'picking', audit: 'picking' };
+  const navEl = document.getElementById('nav-' + (navParent[page] || page));
+  if (navEl) navEl.classList.add('active');
+  currentPage = page;
+
+  // Liberar cámaras al salir de cada escáner
+  if (page !== 'armado') stopScanner();
+  if (page !== 'audit') auditStopScanner();
+
+  if (page === 'armado') renderArmado();
+  if (page === 'historial') renderHistorial();
+  if (page === 'articulos') renderCatalogo();
+  if (page === 'home') updateHomeStats();
+  if (page === 'picking') renderPicking();
+  if (page === 'audit') renderAudit();
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function init() {
+  // Date badge
+  const now = new Date();
+  document.getElementById('date-badge').textContent =
+    now.toLocaleDateString('es-AR', { day:'2-digit', month:'short' });
+
+  // File input
+  document.getElementById('remito-file-cam').addEventListener('change', onFileChange);
+  document.getElementById('remito-file-gal').addEventListener('change', onFileChange);
+
+  // Restore active order
+  activeOrder = getActiveOrder();
+  updateHomeStats();
+
+  // Catalog import inputs
+  document.getElementById('import-excel').addEventListener('change', onExcelImport);
+  document.getElementById('import-pdf').addEventListener('change', onPdfImport);
+
+  // Pallet photo inputs (finalización)
+  document.getElementById('pallet-file-cam').addEventListener('change', onPalletPhotoChange);
+  document.getElementById('pallet-file-gal').addEventListener('change', onPalletPhotoChange);
+}
+
+// ══════════════════════════════════════
+// HOME STATS
+// ══════════════════════════════════════
+function updateHomeStats() {
+  const list = getRemitos();
+  document.getElementById('stat-total').textContent = list.length;
+  const today = new Date().toDateString();
+  const hoy = list.filter(r => new Date(r.fecha).toDateString() === today).length;
+  document.getElementById('stat-hoy').textContent = hoy;
+}
+
+// ══════════════════════════════════════
+// FILE / CAMERA
+// ══════════════════════════════════════
+function onFileChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => processRemitoImage(ev.target.result, file);
+  reader.readAsDataURL(file);
+}
+
+async function processRemitoImage(dataUrl, file) {
+  document.getElementById('remito-upload-section').style.display = 'none';
+  document.getElementById('remito-processing').classList.add('active');
+  document.getElementById('remito-result').style.display = 'none';
+  document.getElementById('remito-error').style.display = 'none';
+  document.getElementById('ocr-progress').textContent = 'Preparando imagen…';
+
+  try {
+    // Preprocess image: upscale + grayscale + contrast boost for better OCR
+    const processed = await preprocessImage(dataUrl);
+
+    document.getElementById('ocr-progress').textContent = 'Reconociendo texto… 0%';
+
+    const worker = await Tesseract.createWorker('spa', 1, {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          document.getElementById('ocr-progress').textContent =
+            'Reconociendo texto… ' + Math.round(m.progress * 100) + '%';
+        }
+      }
+    });
+    await worker.setParameters({
+      // PSM 6 = bloque uniforme de texto (mejor para remitos en columnas)
+      tessedit_pageseg_mode: '6',
+      preserve_interword_spaces: '1',
+      tessedit_char_whitelist:
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÑÜabcdefghijklmnopqrstuvwxyzáéíóúñü0123456789.,;:()/-×xX°ºª&%+#° N'
+    });
+    const { data: { text } } = await worker.recognize(processed);
+    await worker.terminate();
+
+    const parsed = parseRemitoText(text);
+    currentRemito = { ...parsed, imagen: dataUrl, rawText: text, fecha: new Date().toISOString() };
+    showRemitoResult(currentRemito, dataUrl);
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById('remito-processing').classList.remove('active');
+    document.getElementById('remito-error').style.display = 'block';
+  }
+}
+
+// ── Image preprocessing: grayscale + adaptive binarization (Bradley-Roth) ──
+// Mucho más robusto que el contraste fijo en fotos de celular con luz despareja.
+function preprocessImage(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      // Reescalado al lado largo ~1800px: agranda fotos chicas, achica las enormes.
+      const target = 1800;
+      const longSide = Math.max(img.width, img.height) || 1;
+      const scale = target / longSide;
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const n = w * h;
+
+      // 1) Escala de grises
+      const gray = new Float32Array(n);
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        gray[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      }
+
+      // 2) Imagen integral (suma de prefijos) para medias locales O(1)
+      const integral = new Float64Array(n);
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          rowSum += gray[idx];
+          integral[idx] = (y === 0 ? 0 : integral[idx - w]) + rowSum;
+        }
+      }
+
+      // 3) Umbral adaptativo: cada píxel se compara con la media de su ventana local
+      const S = Math.max(15, Math.floor(w / 16)); // tamaño de ventana
+      const half = S >> 1;
+      const T = 0.15;                              // sensibilidad
+      for (let y = 0; y < h; y++) {
+        const y1 = Math.max(0, y - half), y2 = Math.min(h - 1, y + half);
+        for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          const x1 = Math.max(0, x - half), x2 = Math.min(w - 1, x + half);
+          const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+          const A = (x1 > 0 && y1 > 0) ? integral[(y1 - 1) * w + (x1 - 1)] : 0;
+          const B = (y1 > 0) ? integral[(y1 - 1) * w + x2] : 0;
+          const C = (x1 > 0) ? integral[y2 * w + (x1 - 1)] : 0;
+          const D = integral[y2 * w + x2];
+          const sum = D - B - C + A;
+          const val = gray[idx] * count <= sum * (1 - T) ? 0 : 255;
+          const o = idx * 4;
+          d[o] = d[o + 1] = d[o + 2] = val;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+// ── Parse OCR text into structured remito data ──
+// Tolerante a errores de OCR y apoyado en el catálogo cuando existe.
+function parseRemitoText(text, catalog) {
+  catalog = catalog || getCatalog();
+  const lines = text.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const result = { numero_remito: '', cliente: '', articulos: [], total_bultos: null };
+
+  // Índice de códigos del catálogo para validar/corregir lo leído
+  const catByCode = {};
+  catalog.forEach(a => { if (a.codigo != null) catByCode[String(a.codigo).trim()] = a; });
+
+  // Corrige confusiones típicas de OCR dentro de un token numérico
+  const fixDigits = s => s
+    .replace(/[OoQ]/g, '0').replace(/[lI|íÍ]/g, '1')
+    .replace(/[Ss]/g, '5').replace(/B/g, '8')
+    .replace(/[Zz]/g, '2').replace(/[gq]/g, '9')
+    .replace(/[^\d]/g, '');
+
+  // ── N° de remito: 3-4 dígitos + 6-8 dígitos, tolerante a separador/OCR ──
+  for (const line of lines) {
+    const m = line.match(/(\d{3,4})\s*[-–—.\s]\s*(\d{6,8})/);
+    if (m) { result.numero_remito = m[1] + '-' + m[2]; break; }
+  }
+
+  // ── Cliente: buscar etiqueta conocida ──
+  const clientLabel = /(?:cliente|raz[oó]n\s*social|se[ñn]or(?:es)?|sr(?:es)?\.?|destinatario|nombre)\s*[:.\-]?\s*(.+)/i;
+  for (const line of lines) {
+    const m = line.match(clientLabel);
+    if (m && m[1] && m[1].replace(/[^A-Za-zÁÉÍÓÚÑ]/g, '').length >= 3) {
+      result.cliente = m[1].trim().replace(/\s{2,}/g, ' ');
+      break;
+    }
+  }
+
+  // ── Artículos ──
+  const seen = new Set();
+  const pushItem = (codigo, descripcion, bultos) => {
+    codigo = String(codigo).trim();
+    if (!codigo || seen.has(codigo)) return;
+    seen.add(codigo);
+    result.articulos.push({
+      codigo,
+      descripcion: (descripcion || '').trim(),
+      bultos: bultos || 1,
+      cantidad: bultos || 1
+    });
+  };
+
+  for (const line of lines) {
+    // Saltar encabezados y totales
+    if (/^(c[oó]digo|descripci|total|cantidad|bulto|art[ií]culo|detalle)\b/i.test(line)) continue;
+
+    // Token inicial = candidato a código (dígitos o letras confundibles con dígitos)
+    const lead = line.match(/^([0-9OoQIl|íÍSsBZzgq.\-]{3,7})\b\s*(.*)$/);
+    if (!lead) continue;
+
+    const codeNorm = fixDigits(lead[1]);
+    if (!/^\d{3,6}$/.test(codeNorm)) continue;
+    let rest = lead[2] || '';
+
+    // bultos = primer entero corto del resto; lo que sigue es la descripción
+    let bultos = 1, descripcion = rest;
+    const bMatch = rest.match(/^(\d{1,3})\s+(.+)$/);
+    if (bMatch) { bultos = parseInt(bMatch[1], 10) || 1; descripcion = bMatch[2]; }
+
+    // Limpiar cantidad/unidad final de la descripción (ej. "8,000 BTO")
+    descripcion = descripcion.replace(/\s+[\d.,]+\s*(BTO|BULTOS?|UNI|U|KG|MTS?|M)?\.?$/i, '').trim();
+
+    // 1) Coincide con el catálogo → artículo seguro, descripción correcta
+    const hit = catByCode[codeNorm] || catByCode[lead[1].trim()];
+    if (hit) {
+      pushItem(codeNorm, hit.descripcion || descripcion, bultos);
+      continue;
+    }
+    // 2) Sin catálogo, pero parece una fila real (código + texto con letras)
+    if (descripcion.replace(/[^A-Za-zÁÉÍÓÚÑ]/g, '').length >= 2) {
+      pushItem(codeNorm, descripcion, bultos);
+    }
+  }
+
+  result.total_bultos = result.articulos.reduce((s, a) => s + (a.bultos || 0), 0) || null;
+  return result;
+}
+
+let editItems = [];  // working copy of items being edited
+
+function showRemitoResult(data, imgUrl) {
+  document.getElementById('remito-processing').classList.remove('active');
+  document.getElementById('remito-preview').src = imgUrl;
+  document.getElementById('result-num-input').value = data.numero_remito || '';
+  document.getElementById('result-cliente-input').value = data.cliente || '';
+  document.getElementById('ocr-raw-text').textContent = data.rawText || '(sin texto)';
+
+  editItems = (data.articulos || []).map(a => {
+    const hit = lookupCatalog(a.codigo);
+    return {
+      codigo: a.codigo || '',
+      descripcion: (hit && hit.descripcion) ? hit.descripcion : (a.descripcion || ''),
+      bultos: a.bultos || 1
+    };
+  });
+  if (editItems.length === 0) editItems.push({ codigo: '', descripcion: '', bultos: 1 });
+
+  renderEditItems();
+  document.getElementById('remito-result').style.display = 'block';
+}
+
+function renderEditItems() {
+  const list = document.getElementById('result-items');
+  list.innerHTML = '';
+  editItems.forEach((it, idx) => {
+    const div = document.createElement('div');
+    div.className = 'edit-item';
+    div.innerHTML = `
+      ${editItems.length > 1 ? `<button class="edit-remove" onclick="removeItemRow(${idx})">×</button>` : ''}
+      <div class="edit-item-grid">
+        <div class="edit-field">
+          <label>Código</label>
+          <input class="mono" type="text" inputmode="numeric" value="${esc(it.codigo)}" onchange="updateItem(${idx},'codigo',this.value)" placeholder="1060">
+        </div>
+        <div class="edit-field">
+          <label>Bultos</label>
+          <input class="mono" type="number" inputmode="numeric" value="${it.bultos}" onchange="updateItem(${idx},'bultos',this.value)" placeholder="8">
+        </div>
+        <div class="edit-field full">
+          <label>Descripción</label>
+          <input type="text" value="${esc(it.descripcion)}" onchange="updateItem(${idx},'descripcion',this.value)" placeholder="MAXIM 25X35">
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/"/g, '&quot;'); }
+
+function updateItem(idx, field, value) {
+  if (field === 'bultos') value = parseInt(value, 10) || 1;
+  editItems[idx][field] = value;
+  // If código typed and matches catalog, autofill description when empty
+  if (field === 'codigo') {
+    const hit = lookupCatalog(value);
+    if (hit && !editItems[idx].descripcion) {
+      editItems[idx].descripcion = hit.descripcion;
+      renderEditItems();
+    }
+  }
+}
+
+function addItemRow() {
+  editItems.push({ codigo: '', descripcion: '', bultos: 1 });
+  renderEditItems();
+}
+
+function removeItemRow(idx) {
+  editItems.splice(idx, 1);
+  if (editItems.length === 0) editItems.push({ codigo: '', descripcion: '', bultos: 1 });
+  renderEditItems();
+}
+
+function manualEntry() {
+  currentRemito = { numero_remito: '', articulos: [], fecha: new Date().toISOString() };
+  document.getElementById('remito-error').style.display = 'none';
+  showRemitoResult(currentRemito, '');
+  document.getElementById('remito-preview').style.display = 'none';
+}
+
+function resetRemito() {
+  currentRemito = null;
+  editItems = [];
+  document.getElementById('remito-file-cam').value = '';
+  document.getElementById('remito-file-gal').value = '';
+  document.getElementById('remito-upload-section').style.display = 'block';
+  document.getElementById('remito-result').style.display = 'none';
+  document.getElementById('remito-error').style.display = 'none';
+  document.getElementById('remito-processing').classList.remove('active');
+  document.getElementById('remito-preview').style.display = 'block';
+}
+
+function guardarYArmar() {
+  const num = document.getElementById('result-num-input').value.trim();
+  const cliente = document.getElementById('result-cliente-input').value.trim();
+  // validate
+  const validItems = editItems
+    .filter(it => it.codigo.trim() && it.bultos > 0)
+    .map(it => ({ codigo: it.codigo.trim(), descripcion: it.descripcion.trim() || it.codigo.trim(), bultos: it.bultos, cantidad: it.bultos }));
+
+  if (!num) { showToast('Falta el N° de remito', 'error'); return; }
+  if (validItems.length === 0) { showToast('Agregá al menos un artículo con código', 'error'); return; }
+
+  const totalBultos = validItems.reduce((s, it) => s + it.bultos, 0);
+  const remitoData = {
+    numero_remito: num,
+    cliente: cliente,
+    articulos: validItems,
+    total_bultos: totalBultos,
+    imagen: currentRemito?.imagen || '',
+    fecha: new Date().toISOString()
+  };
+
+  activeOrder = {
+    remito: remitoData,
+    items: validItems.map(a => ({ ...a, escaneado: 0, completado: false })),
+    iniciado: new Date().toISOString()
+  };
+  saveActiveOrder(activeOrder);
+  saveRemito({ num, cliente, fecha: remitoData.fecha, articulos: validItems, total_bultos: totalBultos, estado: 'en_proceso' });
+  auditCounts = {}; auditExtras = {}; auditMode = 'armado';
+  showToast('✅ Remito guardado — iniciando armado', 'success');
+  setTimeout(() => goTo('armado'), 500);
+}
+
+// ══════════════════════════════════════
+// ARMADO
+// ══════════════════════════════════════
+function renderArmado() {
+  activeOrder = getActiveOrder();
+  if (!activeOrder) {
+    document.getElementById('armado-empty').style.display = 'block';
+    document.getElementById('armado-content').style.display = 'none';
+    return;
+  }
+  document.getElementById('armado-empty').style.display = 'none';
+  document.getElementById('armado-content').style.display = 'block';
+  document.getElementById('armado-remito-tag').textContent = 'N° ' + (activeOrder.remito?.numero_remito || '—');
+  renderArmadoItems();
+}
+
+function renderArmadoItems() {
+  const items = activeOrder.items;
+  const done = items.filter(i => i.escaneado >= i.bultos).length;
+  const total = items.length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('armado-sub').textContent = `${done} de ${total} artículos completados`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const complete = done === total && total > 0;
+  document.getElementById('complete-banner').style.display = complete ? 'block' : 'none';
+  document.getElementById('armado-finalizar').style.display = complete ? 'block' : 'none';
+
+  const list = document.getElementById('armado-items');
+  list.innerHTML = '';
+  items.forEach((item, idx) => {
+    const ok = item.escaneado >= item.bultos;
+    const div = document.createElement('div');
+    div.className = 'item-row ' + (ok ? 'ok' : item.escaneado > 0 ? 'warn' : '');
+    div.innerHTML = `
+      <div class="item-code">${item.codigo || '—'}</div>
+      <div class="item-info">
+        <div class="item-desc">${item.descripcion || '—'}</div>
+        <div class="item-sub">Meta: ${item.bultos} bulto${item.bultos !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="item-counter">
+        <button class="qty-btn" onclick="adjustQty(${idx},-1)">−</button>
+        <div class="counter-box">
+          <div class="counter-top ${ok ? 'good' : item.escaneado > item.bultos ? 'bad' : ''}">${item.escaneado}</div>
+          <div class="counter-label">de ${item.bultos}</div>
+        </div>
+        <button class="qty-btn" onclick="adjustQty(${idx},1)">+</button>
+      </div>
+      <div class="item-status">${ok ? '✅' : item.escaneado > 0 ? '🔄' : '⬜'}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function adjustQty(idx, delta) {
+  if (!activeOrder) return;
+  const item = activeOrder.items[idx];
+  item.escaneado = Math.max(0, item.escaneado + delta);
+  item.completado = item.escaneado >= item.bultos;
+  saveActiveOrder(activeOrder);
+  renderArmadoItems();
+}
+
+function cancelarPedido() {
+  if (!confirm('¿Cancelar el pedido actual?')) return;
+  if (activeOrder) {
+    const r = getRemitos().find(x => x.num === activeOrder.remito?.numero_remito);
+    if (r) { r.estado = 'cancelado'; saveRemito(r); }
+  }
+  activeOrder = null;
+  saveActiveOrder(null);
+  auditCounts = {}; auditExtras = {}; auditMode = 'armado';
+  stopScanner();
+  renderArmado();
+  showToast('Pedido cancelado', 'error');
+}
+
+// ══════════════════════════════════════
+// PICKING HUB
+// ══════════════════════════════════════
+function renderPicking() {
+  activeOrder = getActiveOrder();
+  const el = document.getElementById('picking-status');
+  if (!activeOrder) { el.innerHTML = ''; return; }
+
+  const items = activeOrder.items || [];
+  const done = items.filter(i => i.escaneado >= i.bultos).length;
+  const total = items.length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  el.innerHTML = `
+    <div class="card" style="cursor:pointer;border-color:var(--accent2)" onclick="goTo('armado')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700">🔄 Pedido en curso · N° ${activeOrder.remito?.numero_remito || '—'}</div>
+        <div class="tag tag-blue">${pct}%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--text2);margin-top:8px">${done} de ${total} artículos completados${activeOrder.remito?.cliente ? ' · 👤 ' + activeOrder.remito.cliente : ''}</div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════
+// AUDIT (auditoría / verificación)
+// ══════════════════════════════════════
+function renderAudit() {
+  activeOrder = getActiveOrder();
+  const empty = document.getElementById('audit-empty');
+  const content = document.getElementById('audit-content');
+
+  if (!activeOrder || !(activeOrder.items || []).length) {
+    empty.style.display = 'block';
+    content.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  content.style.display = 'block';
+
+  document.getElementById('audit-remito-tag').textContent = 'N° ' + (activeOrder.remito?.numero_remito || '—');
+  const cli = activeOrder.remito?.cliente;
+  document.getElementById('audit-cliente-sub').textContent = cli ? '👤 ' + cli : 'Verificá códigos y cantidades del pedido';
+
+  // Sincronizar el toggle y la visibilidad del escáner con el modo actual
+  document.getElementById('audit-mode-armado').classList.toggle('active', auditMode === 'armado');
+  document.getElementById('audit-mode-reconteo').classList.toggle('active', auditMode === 'reconteo');
+  document.getElementById('audit-scanner-card').style.display = auditMode === 'reconteo' ? 'block' : 'none';
+
+  renderAuditItems();
+}
+
+// Cantidad a comparar según el modo activo
+function auditQty(item) {
+  return auditMode === 'reconteo'
+    ? (auditCounts[String(item.codigo)] || 0)
+    : (item.escaneado || 0);
+}
+
+function setAuditMode(mode) {
+  auditMode = mode;
+  document.getElementById('audit-mode-armado').classList.toggle('active', mode === 'armado');
+  document.getElementById('audit-mode-reconteo').classList.toggle('active', mode === 'reconteo');
+  document.getElementById('audit-scanner-card').style.display = mode === 'reconteo' ? 'block' : 'none';
+  if (mode !== 'reconteo') auditStopScanner();
+  renderAuditItems();
+}
+
+function renderAuditItems() {
+  if (!activeOrder) return;
+  const items = activeOrder.items || [];
+
+  let okCount = 0, diffCount = 0;
+  const list = document.getElementById('audit-items');
+  list.innerHTML = '';
+
+  items.forEach(item => {
+    const meta = item.bultos || 0;
+    const got = auditQty(item);
+    const diff = got - meta;
+
+    let cls = '', badge = '', badgeCls = '';
+    if (got === 0) { cls = ''; badge = 'Sin verificar'; badgeCls = 'none'; diffCount++; }
+    else if (diff === 0) { cls = 'ok'; badge = '✓ Exacto'; badgeCls = 'exact'; okCount++; }
+    else if (diff < 0) { cls = 'warn'; badge = `Faltan ${-diff}`; badgeCls = 'falta'; diffCount++; }
+    else { cls = 'bad'; badge = `Sobran ${diff}`; badgeCls = 'sobra'; diffCount++; }
+
+    const div = document.createElement('div');
+    div.className = 'item-row ' + cls;
+    div.innerHTML = `
+      <div class="item-code">${item.codigo || '—'}</div>
+      <div class="item-info">
+        <div class="item-desc">${item.descripcion || '—'}</div>
+        <div class="item-sub">Pedido: ${meta} · Verificado: ${got}</div>
+      </div>
+      <div class="audit-badge ${badgeCls}">${badge}</div>
+    `;
+    list.appendChild(div);
+  });
+
+  // Stats
+  document.getElementById('audit-stat-ok').textContent = okCount;
+  document.getElementById('audit-stat-diff').textContent = diffCount;
+
+  // Extras (solo aparecen en reconteo)
+  const extrasCard = document.getElementById('audit-extras');
+  const extraCodes = Object.keys(auditExtras);
+  if (auditMode === 'reconteo' && extraCodes.length) {
+    extrasCard.style.display = 'block';
+    document.getElementById('audit-extras-list').innerHTML = extraCodes.map(c => `
+      <div class="item-row bad" style="margin-bottom:8px">
+        <div class="item-code">${c}</div>
+        <div class="item-info"><div class="item-desc">Código no presente en el remito</div></div>
+        <div class="audit-badge sobra">×${auditExtras[c]}</div>
+      </div>
+    `).join('');
+  } else {
+    extrasCard.style.display = 'none';
+  }
+
+  // Verdicto
+  const hasExtras = auditMode === 'reconteo' && extraCodes.length > 0;
+  const allOk = diffCount === 0 && !hasExtras;
+  const v = document.getElementById('audit-verdict');
+  v.className = 'audit-verdict ' + (allOk ? 'ok' : 'warn');
+  document.getElementById('audit-verdict-icon').textContent = allOk ? '✅' : '⚠️';
+  document.getElementById('audit-verdict-title').textContent = allOk
+    ? 'Pedido verificado'
+    : `${diffCount + (hasExtras ? extraCodes.length : 0)} diferencia(s)`;
+  document.getElementById('audit-verdict-sub').textContent = allOk
+    ? 'Todos los códigos y cantidades coinciden'
+    : 'Revisá los artículos marcados antes de despachar';
+}
+
+// ── Escáner del reconteo (independiente del armado) ──
+async function auditToggleScanner() {
+  if (auditScanActive) { auditStopScanner(); return; }
+  try {
+    auditStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }
+    });
+    const video = document.getElementById('audit-video');
+    video.srcObject = auditStream;
+    await video.play();
+    document.getElementById('audit-scanner-container').style.display = 'block';
+    document.getElementById('audit-scan-toggle').textContent = '⏹ Detener';
+    auditScanActive = true;
+    auditScanLoop();
+  } catch {
+    showToast('No se pudo acceder a la cámara', 'error');
+  }
+}
+
+function auditStopScanner() {
+  if (auditStream) { auditStream.getTracks().forEach(t => t.stop()); auditStream = null; }
+  if (auditAnimFrame) { cancelAnimationFrame(auditAnimFrame); auditAnimFrame = null; }
+  auditScanActive = false;
+  const cont = document.getElementById('audit-scanner-container');
+  if (cont) cont.style.display = 'none';
+  const btn = document.getElementById('audit-scan-toggle');
+  if (btn) btn.textContent = '📷 Activar';
+}
+
+function auditScanLoop() {
+  if (!auditScanActive) return;
+  const video = document.getElementById('audit-video');
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, img.width, img.height);
+    if (code) {
+      const now = Date.now();
+      if (now - auditLastScan > 1500) {
+        auditLastScan = now;
+        onAuditScanned(code.data);
+      }
+    }
+  }
+  auditAnimFrame = requestAnimationFrame(auditScanLoop);
+}
+
+function onAuditScanned(data) {
+  if (!activeOrder) return;
+  const code = String(data).trim();
+  const item = (activeOrder.items || []).find(i => String(i.codigo) === code);
+  const result = document.getElementById('audit-scan-result');
+
+  if (item) {
+    auditCounts[code] = (auditCounts[code] || 0) + 1;
+    const meta = item.bultos || 0;
+    const got = auditCounts[code];
+    const estado = got === meta ? '✅' : got > meta ? '⚠️' : '🔲';
+    result.innerHTML = `
+      <div style="font-size:24px">${estado}</div>
+      <div>
+        <div class="scan-result-text">${item.codigo} – ${item.descripcion}</div>
+        <div class="scan-result-sub">${got} de ${meta} verificados${got > meta ? ' · ¡sobrante!' : ''}</div>
+      </div>
+    `;
+    showToast(got > meta ? `⚠️ ${item.descripcion}: de más` : `+1 verificado → ${item.descripcion}`, got > meta ? 'error' : 'success');
+  } else {
+    auditExtras[code] = (auditExtras[code] || 0) + 1;
+    result.innerHTML = `
+      <div style="font-size:24px">⛔</div>
+      <div>
+        <div class="scan-result-text">QR: ${code}</div>
+        <div class="scan-result-sub">No pertenece a este remito</div>
+      </div>
+    `;
+    showToast('Código ajeno al pedido', 'error');
+  }
+  renderAuditItems();
+}
+
+function resetReconteo() {
+  if (!confirm('¿Reiniciar el reconteo? Se borran los conteos verificados.')) return;
+  auditCounts = {};
+  auditExtras = {};
+  renderAuditItems();
+  showToast('Reconteo reiniciado', '');
+}
+
+function finalizarAuditoria() {
+  if (!activeOrder) return;
+  const items = activeOrder.items || [];
+  const diffs = items.filter(i => auditQty(i) !== (i.bultos || 0)).length;
+  const extras = auditMode === 'reconteo' ? Object.keys(auditExtras).length : 0;
+
+  if (diffs > 0 || extras > 0) {
+    if (!confirm(`Hay ${diffs + extras} diferencia(s). ¿Finalizar el pedido de todos modos?`)) return;
+  }
+  openFinalizarModal();
+}
+
+// ── Finalización con foto del pallet ──
+let palletFotoData = '';
+
+function openFinalizarModal() {
+  palletFotoData = '';
+  document.getElementById('pallet-zone-wrap').style.display = 'block';
+  document.getElementById('pallet-preview-wrap').style.display = 'none';
+  document.getElementById('pallet-preview').src = '';
+  document.getElementById('pallet-file-cam').value = '';
+  document.getElementById('pallet-file-gal').value = '';
+  document.getElementById('modal-finalizar').classList.add('open');
+}
+
+function closeFinalizarModal() {
+  document.getElementById('modal-finalizar').classList.remove('open');
+}
+
+function retakePallet() {
+  palletFotoData = '';
+  document.getElementById('pallet-zone-wrap').style.display = 'block';
+  document.getElementById('pallet-preview-wrap').style.display = 'none';
+  document.getElementById('pallet-preview').src = '';
+  document.getElementById('pallet-file-cam').value = '';
+  document.getElementById('pallet-file-gal').value = '';
+}
+
+function onPalletPhotoChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    compressImage(ev.target.result, 1000, 0.62).then(dataUrl => {
+      palletFotoData = dataUrl;
+      document.getElementById('pallet-preview').src = dataUrl;
+      document.getElementById('pallet-zone-wrap').style.display = 'none';
+      document.getElementById('pallet-preview-wrap').style.display = 'block';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+// Reescala y comprime a JPEG para no saturar el almacenamiento del navegador
+function compressImage(dataUrl, maxDim, quality) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const longSide = Math.max(img.width, img.height) || 1;
+      const scale = longSide > maxDim ? maxDim / longSide : 1;
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+function confirmFinalizar() {
+  if (!activeOrder) { closeFinalizarModal(); return; }
+  const num = activeOrder.remito?.numero_remito;
+
+  // Actualizar el remito en el historial: completado + foto del pallet
+  const list = getRemitos();
+  const r = list.find(x => x.num === num);
+  if (r) {
+    r.estado = 'completado';
+    r.auditado = true;
+    r.fechaFin = new Date().toISOString();
+    if (palletFotoData) r.palletFoto = palletFotoData;
+    try {
+      localStorage.setItem('remitos', JSON.stringify(list));
+    } catch (err) {
+      // Si el almacenamiento se llena, guardar sin la foto
+      delete r.palletFoto;
+      localStorage.setItem('remitos', JSON.stringify(list));
+      showToast('Pedido finalizado, pero no se pudo guardar la foto (almacenamiento lleno)', 'error');
+    }
+  }
+
+  activeOrder = null;
+  saveActiveOrder(null);
+  auditCounts = {}; auditExtras = {}; auditMode = 'armado';
+  auditStopScanner();
+  closeFinalizarModal();
+  showToast('✅ Pedido finalizado y archivado', 'success');
+  setTimeout(() => goTo('historial'), 500);
+}
+
+// ══════════════════════════════════════
+// QR SCANNER
+// ══════════════════════════════════════
+async function toggleScanner() {
+  if (scannerActive) { stopScanner(); return; }
+
+  try {
+    scannerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }
+    });
+    const video = document.getElementById('qr-video');
+    video.srcObject = scannerStream;
+    await video.play();
+    document.getElementById('scanner-container').style.display = 'block';
+    document.getElementById('scan-toggle').textContent = '⏹ Detener';
+    scannerActive = true;
+    scanQRLoop();
+  } catch {
+    showToast('No se pudo acceder a la cámara', 'error');
+  }
+}
+
+function stopScanner() {
+  if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+  if (scanAnimFrame) { cancelAnimationFrame(scanAnimFrame); scanAnimFrame = null; }
+  scannerActive = false;
+  document.getElementById('scanner-container').style.display = 'none';
+  const btn = document.getElementById('scan-toggle');
+  if (btn) btn.textContent = '📷 Activar';
+}
+
+function scanQRLoop() {
+  if (!scannerActive) return;
+  const video = document.getElementById('qr-video');
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, img.width, img.height);
+    if (code) {
+      const now = Date.now();
+      if (now - lastScanTime > 1500) {
+        lastScanTime = now;
+        onQRScanned(code.data);
+      }
+    }
+  }
+  scanAnimFrame = requestAnimationFrame(scanQRLoop);
+}
+
+function onQRScanned(data) {
+  if (!activeOrder) return;
+
+  // Try to find item by code
+  const item = activeOrder.items.find(i => String(i.codigo) === String(data));
+  const result = document.getElementById('scan-result');
+
+  if (item) {
+    item.escaneado = Math.min(item.escaneado + 1, item.bultos + 5);
+    item.completado = item.escaneado >= item.bultos;
+    saveActiveOrder(activeOrder);
+    renderArmadoItems();
+
+    result.innerHTML = `
+      <div style="font-size:24px">${item.completado ? '✅' : '🔲'}</div>
+      <div>
+        <div class="scan-result-text">${item.codigo} – ${item.descripcion}</div>
+        <div class="scan-result-sub">${item.escaneado} de ${item.bultos} bultos registrados</div>
+      </div>
+    `;
+    showToast(item.completado ? `✅ ${item.descripcion} completado!` : `+1 bulto → ${item.descripcion}`, 'success');
+  } else {
+    result.innerHTML = `
+      <div style="font-size:24px">⚠️</div>
+      <div>
+        <div class="scan-result-text">QR: ${data}</div>
+        <div class="scan-result-sub">Código no encontrado en este remito</div>
+      </div>
+    `;
+    showToast('Código no encontrado en este remito', 'error');
+  }
+}
+
+// ══════════════════════════════════════
+// HISTORIAL
+// ══════════════════════════════════════
+function renderHistorial() {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const list = getRemitos().filter(r =>
+    !q || (r.num || '').toLowerCase().includes(q) ||
+    new Date(r.fecha).toLocaleDateString('es-AR').includes(q) ||
+    (r.cliente || '').toLowerCase().includes(q)
+  );
+
+  const el = document.getElementById('historial-list');
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🗂️</div><div class="empty-text">No hay remitos guardados</div><div class="empty-sub">${q ? 'Sin resultados para "' + q + '"' : 'Los remitos aparecerán aquí'}</div></div>`;
+    return;
+  }
+
+  el.innerHTML = list.map((r, i) => `
+    <div class="history-item" onclick="showRemitoDetail(${i})">
+      <div class="history-top">
+        <div class="history-num">N° ${r.num || '—'}</div>
+        <div class="tag ${r.estado === 'completado' ? 'tag-green' : r.estado === 'cancelado' ? 'tag-red' : 'tag-warn'}">
+          ${r.estado === 'completado' ? '✅ Completo' : r.estado === 'cancelado' ? '❌ Cancelado' : '🔄 En proceso'}
+        </div>
+      </div>
+      <div class="history-top">
+        <div class="history-date">📅 ${new Date(r.fecha).toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' })}</div>
+        <div class="history-date">${(r.articulos || []).length} artículo(s) · ${r.total_bultos || '—'} BTO total</div>
+      </div>
+      ${r.cliente ? `<div class="history-detail">👤 ${r.cliente}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function showRemitoDetail(idx) {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const list = getRemitos().filter(r =>
+    !q || (r.num || '').toLowerCase().includes(q) ||
+    new Date(r.fecha).toLocaleDateString('es-AR').includes(q)
+  );
+  const r = list[idx];
+  if (!r) return;
+
+  document.getElementById('modal-num').textContent = 'Remito N° ' + (r.num || '—');
+  document.getElementById('modal-body').innerHTML = `
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px">
+      📅 ${new Date(r.fecha).toLocaleDateString('es-AR', { day:'2-digit', month:'long', year:'numeric' })}
+      ${r.cliente ? ' · 👤 ' + r.cliente : ''}
+    </div>
+    ${r.palletFoto ? `
+      <div class="card-title" style="margin-bottom:8px">📷 PALLET ARMADO</div>
+      <img src="${r.palletFoto}" class="preview-img" style="max-height:280px;cursor:pointer" onclick="openImage(this.src)">
+    ` : ''}
+    <div class="card-title" style="margin-bottom:8px">ARTÍCULOS</div>
+    <div class="items-list">
+      ${(r.articulos || []).map(a => `
+        <div class="item-row">
+          <div class="item-code">${a.codigo || '—'}</div>
+          <div class="item-info">
+            <div class="item-desc">${a.descripcion || '—'}</div>
+            <div class="item-sub">${a.bultos} bulto${a.bultos !== 1 ? 's' : ''} · Cant: ${a.cantidad}</div>
+          </div>
+          <div class="tag tag-blue">${a.bultos}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('modal-detalle').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-detalle').classList.remove('open');
+}
+
+// Visor de imagen a pantalla completa (foto del pallet)
+function openImage(src) {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML = `<img src="${src}" style="max-width:100%;max-height:100%;border-radius:8px">`;
+  ov.addEventListener('click', () => ov.remove());
+  document.body.appendChild(ov);
+}
+
+// ══════════════════════════════════════
+// CATÁLOGO DE ARTÍCULOS
+// ══════════════════════════════════════
+function renderCatalogo() {
+  const cat = getCatalog();
+  document.getElementById('cat-count').textContent = cat.length;
+
+  const q = (document.getElementById('cat-search')?.value || '').toLowerCase().trim();
+  const list = cat.filter(a =>
+    !q || String(a.codigo).toLowerCase().includes(q) || (a.descripcion || '').toLowerCase().includes(q)
+  );
+
+  const el = document.getElementById('catalogo-list');
+  if (cat.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🏷️</div><div class="empty-text">Catálogo vacío</div><div class="empty-sub">Agregá artículos a mano o importá un Excel/PDF</div></div>`;
+    return;
+  }
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Sin resultados</div><div class="empty-sub">No se encontró "${q}"</div></div>`;
+    return;
+  }
+
+  // sort by código
+  list.sort((a,b) => String(a.codigo).localeCompare(String(b.codigo), undefined, {numeric:true}));
+
+  el.innerHTML = list.map(a => `
+    <div class="cat-item">
+      <div class="cat-code">${esc(a.codigo)}</div>
+      <div class="cat-info">
+        <div class="cat-desc">${esc(a.descripcion || '—')}</div>
+        ${a.medida ? `<div class="cat-medida">${esc(a.medida)}</div>` : ''}
+      </div>
+      <div class="cat-item-actions">
+        <button class="cat-icon-btn qr" onclick="showItemQR('${esc(a.codigo)}')" title="QR">🔲</button>
+        <button class="cat-icon-btn" onclick="openEditArticulo('${esc(a.codigo)}')" title="Editar">✏️</button>
+        <button class="cat-icon-btn del" onclick="deleteArticulo('${esc(a.codigo)}')" title="Borrar">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Agregar / Editar ──
+let editingCode = null;
+function openAddArticulo() {
+  editingCode = null;
+  document.getElementById('modal-art-title').textContent = 'Nuevo artículo';
+  document.getElementById('art-codigo').value = '';
+  document.getElementById('art-desc').value = '';
+  document.getElementById('art-medida').value = '';
+  document.getElementById('art-codigo').disabled = false;
+  document.getElementById('modal-articulo').classList.add('open');
+}
+function openEditArticulo(codigo) {
+  const a = lookupCatalog(codigo);
+  if (!a) return;
+  editingCode = codigo;
+  document.getElementById('modal-art-title').textContent = 'Editar artículo';
+  document.getElementById('art-codigo').value = a.codigo;
+  document.getElementById('art-desc').value = a.descripcion || '';
+  document.getElementById('art-medida').value = a.medida || '';
+  document.getElementById('art-codigo').disabled = true;
+  document.getElementById('modal-articulo').classList.add('open');
+}
+function closeArtModal() { document.getElementById('modal-articulo').classList.remove('open'); }
+
+function saveArticulo() {
+  const codigo = document.getElementById('art-codigo').value.trim();
+  const descripcion = document.getElementById('art-desc').value.trim();
+  const medida = document.getElementById('art-medida').value.trim();
+  if (!codigo) { showToast('Falta el código', 'error'); return; }
+  if (!descripcion) { showToast('Falta la descripción', 'error'); return; }
+
+  let cat = getCatalog();
+  if (editingCode) {
+    const i = cat.findIndex(x => String(x.codigo) === String(editingCode));
+    if (i >= 0) cat[i] = { codigo, descripcion, medida };
+  } else {
+    if (cat.find(x => String(x.codigo) === String(codigo))) {
+      showToast('Ya existe un artículo con ese código', 'error'); return;
+    }
+    cat.push({ codigo, descripcion, medida });
+  }
+  setCatalog(cat);
+  closeArtModal();
+  renderCatalogo();
+  showToast(editingCode ? '✅ Artículo actualizado' : '✅ Artículo agregado', 'success');
+}
+
+function deleteArticulo(codigo) {
+  if (!confirm('¿Borrar el artículo ' + codigo + '?')) return;
+  setCatalog(getCatalog().filter(x => String(x.codigo) !== String(codigo)));
+  renderCatalogo();
+  showToast('Artículo borrado', 'error');
+}
+
+// ── Importar Excel / CSV ──
+let importBuffer = [];
+function onExcelImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, blankrows: false });
+      const parsed = mapRowsToArticulos(rows);
+      showImportPreview(parsed, 'Excel');
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo leer el Excel', 'error');
+    }
+    e.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Map raw spreadsheet rows → {codigo, descripcion, medida}
+function mapRowsToArticulos(rows) {
+  if (!rows || rows.length === 0) return [];
+  // Detect header row
+  let startIdx = 0, codeCol = 0, descCol = 1, medCol = -1;
+  const first = rows[0].map(c => String(c == null ? '' : c).toLowerCase());
+  const headerLike = first.some(c => /cod|descrip|art|detalle|medida/.test(c));
+  if (headerLike) {
+    startIdx = 1;
+    first.forEach((c, i) => {
+      if (/cod/.test(c)) codeCol = i;
+      else if (/descrip|art[ií]culo|detalle|nombre/.test(c)) descCol = i;
+      else if (/medida|tama|dimens/.test(c)) medCol = i;
+    });
+  }
+  const out = [];
+  for (let r = startIdx; r < rows.length; r++) {
+    const row = rows[r];
+    if (!row) continue;
+    const codigo = String(row[codeCol] == null ? '' : row[codeCol]).trim();
+    const descripcion = String(row[descCol] == null ? '' : row[descCol]).trim();
+    const medida = medCol >= 0 ? String(row[medCol] == null ? '' : row[medCol]).trim() : '';
+    if (codigo && /\d/.test(codigo)) out.push({ codigo, descripcion, medida });
+  }
+  return out;
+}
+
+// ── Importar PDF ──
+async function onPdfImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  showToast('Leyendo PDF…');
+  try {
+    const buf = await file.arrayBuffer();
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let allText = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      // group items by line (y position)
+      const lines = {};
+      content.items.forEach(it => {
+        const y = Math.round(it.transform[5]);
+        (lines[y] = lines[y] || []).push(it.str);
+      });
+      Object.keys(lines).sort((a,b)=>b-a).forEach(y => { allText += lines[y].join(' ') + '\n'; });
+    }
+    const parsed = parsePdfArticulos(allText);
+    showImportPreview(parsed, 'PDF');
+  } catch (err) {
+    console.error(err);
+    showToast('No se pudo leer el PDF', 'error');
+  }
+  e.target.value = '';
+}
+
+function parsePdfArticulos(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const out = [];
+  for (const line of lines) {
+    // código (3-6 dígitos) seguido de descripción
+    const m = line.match(/^(\d{3,6})\s+(.{2,}?)(?:\s+[\d.,]+\s*(?:BTO|UNI|U)?)?$/i);
+    if (m) {
+      const codigo = m[1];
+      const descripcion = m[2].trim().replace(/\s+/g, ' ');
+      if (descripcion.length >= 2) out.push({ codigo, descripcion, medida: '' });
+    }
+  }
+  return out;
+}
+
+function showImportPreview(parsed, source) {
+  importBuffer = parsed;
+  const existing = getCatalog();
+  const nuevos = parsed.filter(p => !existing.find(x => String(x.codigo) === String(p.codigo)));
+  const dupes = parsed.length - nuevos.length;
+
+  document.getElementById('import-title').textContent = `Importar desde ${source}`;
+  document.getElementById('import-sub').textContent =
+    `${parsed.length} fila(s) leída(s) · ${nuevos.length} nueva(s)${dupes ? ` · ${dupes} ya existente(s) (se omiten)` : ''}`;
+
+  const prev = document.getElementById('import-preview');
+  if (parsed.length === 0) {
+    prev.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text2);font-size:13px">No se detectaron artículos. Revisá que el archivo tenga columnas de código y descripción.</div>`;
+    document.getElementById('import-confirm-btn').style.display = 'none';
+  } else {
+    document.getElementById('import-confirm-btn').style.display = '';
+    prev.innerHTML = `<div class="preview-row head"><div class="pc-code">Código</div><div class="pc-desc">Descripción</div></div>` +
+      parsed.slice(0, 100).map(p => `
+        <div class="preview-row">
+          <div class="pc-code">${esc(p.codigo)}</div>
+          <div class="pc-desc">${esc(p.descripcion || '—')}${p.medida ? ' · ' + esc(p.medida) : ''}</div>
+        </div>`).join('') +
+      (parsed.length > 100 ? `<div class="preview-row"><div class="pc-desc" style="color:var(--text3)">…y ${parsed.length - 100} más</div></div>` : '');
+  }
+  document.getElementById('modal-import').classList.add('open');
+}
+
+function closeImportModal() { document.getElementById('modal-import').classList.remove('open'); importBuffer = []; }
+
+function confirmImport() {
+  let cat = getCatalog();
+  let added = 0;
+  importBuffer.forEach(p => {
+    if (!cat.find(x => String(x.codigo) === String(p.codigo))) {
+      cat.push({ codigo: String(p.codigo), descripcion: p.descripcion || '', medida: p.medida || '' });
+      added++;
+    }
+  });
+  setCatalog(cat);
+  closeImportModal();
+  renderCatalogo();
+  showToast(`✅ ${added} artículo(s) importado(s)`, 'success');
+}
+
+// ── QR de un artículo ──
+let currentQRCode = null;
+function showItemQR(codigo) {
+  const a = lookupCatalog(codigo);
+  currentQRCode = codigo;
+  const out = document.getElementById('qr-modal-output');
+  out.innerHTML = '';
+  try {
+    new QRCode(out, {
+      text: String(codigo),
+      width: 200, height: 200,
+      colorDark: '#000000', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } catch (e) { console.error(e); }
+  document.getElementById('qr-modal-label').textContent = `${codigo}${a && a.descripcion ? ' – ' + a.descripcion : ''}`;
+  document.getElementById('modal-qr').classList.add('open');
+}
+function closeQRModal() { document.getElementById('modal-qr').classList.remove('open'); }
+
+function downloadModalQR() {
+  const canvas = document.querySelector('#qr-modal-output canvas');
+  const img = document.querySelector('#qr-modal-output img');
+  const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+  if (!src) return;
+  const a = document.createElement('a');
+  a.href = src; a.download = `QR_${currentQRCode}.png`; a.click();
+  showToast('QR guardado', 'success');
+}
+
+// ── Imprimir todas las etiquetas ──
+function printAllLabels() {
+  const cat = getCatalog();
+  if (cat.length === 0) { showToast('El catálogo está vacío', 'error'); return; }
+  cat.sort((a,b) => String(a.codigo).localeCompare(String(b.codigo), undefined, {numeric:true}));
+
+  const area = document.getElementById('print-area');
+  area.innerHTML = `
+    <h2 style="font-family:Inter,sans-serif;text-align:center;margin:12px 0">Etiquetas QR — DepotApp</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px"></div>`;
+  const grid = area.querySelector('div');
+
+  cat.forEach(a => {
+    const cell = document.createElement('div');
+    cell.style.cssText = 'border:1px solid #ccc;border-radius:8px;padding:10px;text-align:center;page-break-inside:avoid;break-inside:avoid';
+    const qrBox = document.createElement('div');
+    qrBox.style.cssText = 'display:flex;justify-content:center;margin-bottom:6px';
+    try { new QRCode(qrBox, { text: String(a.codigo), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.H }); } catch(e){}
+    const code = document.createElement('div');
+    code.style.cssText = 'font-family:monospace;font-weight:700;font-size:14px';
+    code.textContent = a.codigo;
+    const desc = document.createElement('div');
+    desc.style.cssText = 'font-family:Inter,sans-serif;font-size:11px;color:#333;margin-top:2px';
+    desc.textContent = a.descripcion || '';
+    cell.appendChild(qrBox); cell.appendChild(code); cell.appendChild(desc);
+    grid.appendChild(cell);
+  });
+
+  // Wait for QR canvases to render, then print
+  setTimeout(() => { window.print(); }, 600);
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function copyOcrText() {
+  const txt = document.getElementById('ocr-raw-text').textContent || '';
+  if (navigator.clipboard && txt) {
+    navigator.clipboard.writeText(txt)
+      .then(() => showToast('Texto copiado', 'success'))
+      .catch(() => showToast('No se pudo copiar', 'error'));
+  }
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2500);
+}
+
+// ══════════════════════════════════════
+// CLOSE MODAL ON BACKDROP
+// ══════════════════════════════════════
+document.getElementById('modal-detalle').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+['modal-articulo','modal-import','modal-qr','modal-finalizar'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('click', function(e) { if (e.target === this) el.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════
+// START
+// ══════════════════════════════════════
+init();
+</script>
+</body>
+</html>
